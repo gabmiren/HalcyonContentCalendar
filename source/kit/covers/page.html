@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:900;src:url(p900.woff2)}
+@font-face{font-family:P;font-weight:800;src:url(p800.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(p600.woff2)}
+@font-face{font-family:P;font-weight:500;src:local('Poppins Medium')}
+html,body{margin:0;background:#000}
+svg{display:block}
+text{font-family:P}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const C='#00FBF4', G='#AFAFAF', NS='http://www.w3.org/2000/svg';
+const S=document.getElementById('s');
+function el(t,a={},p=S){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function tx(p,s,a){const e=el('text',a,p);e.textContent=s;return e}
+const q=new URLSearchParams(location.search), N=+(q.get('n')||1);
+
+// ---------- defs ----------
+const D=el('defs');
+D.innerHTML=`
+<radialGradient id="glow" cx="50%" cy="58%" r="55%"><stop offset="0" stop-color="${C}" stop-opacity=".26"/><stop offset=".45" stop-color="#0a5c66" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="top" cx="50%" cy="16%" r="45%"><stop offset="0" stop-color="#103a44" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#132028"/><stop offset="1" stop-color="#0a1116"/></linearGradient>
+<linearGradient id="cardHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e4a50"/><stop offset="1" stop-color="#062226"/></linearGradient>
+<linearGradient id="candleUp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ffff9"/><stop offset=".55" stop-color="${C}"/><stop offset="1" stop-color="#00a8a3"/></linearGradient>
+<linearGradient id="candleDn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d9d9"/><stop offset=".55" stop-color="${G}"/><stop offset="1" stop-color="#6d6d6d"/></linearGradient>
+<linearGradient id="floorFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
+<mask id="floorM"><rect x="0" y="1150" width="1080" height="770" fill="url(#floorFade)"/></mask>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+<filter id="glowF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".7"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>`;
+
+// ---------- background ----------
+el('rect',{width:1080,height:1920,fill:'#03070a'});
+el('rect',{width:1080,height:1920,fill:'url(#top)'});
+el('rect',{width:1080,height:1920,fill:'url(#glow)'});
+// perspective floor grid (Halcyon touch)
+const FLOOR=[1,4,6].includes(N);
+const fl=el('g',{mask:'url(#floorM)',display:FLOOR?'inline':'none',stroke:C,'stroke-opacity':.13,'stroke-width':2,fill:'none'});
+const hz=1180, vx=540;
+for(let i=-10;i<=10;i++) el('line',{x1:vx+i*30,y1:hz,x2:vx+i*260,y2:1920},fl);
+for(let k=0;k<9;k++){const y=hz+Math.pow(k/8,1.9)*740;el('line',{x1:0,y1:y,x2:1080,y2:y},fl)}
+
+const PLATE={7:['plateWA.png',330,1.0],8:['plateV3h.png',320,1.0],9:['plate23.png',300,1.0,1]}[N];
+if(PLATE){ fl.setAttribute('display','none');
+  const [src,dy,sc,tint]=PLATE;
+  if(tint) D.insertAdjacentHTML('beforeend',`<filter id="teal" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0.04 0.08 0.02 0 0  0.12 0.50 0.16 0 0  0.12 0.46 0.20 0 0  0 0 0 1 0" result="d"/><feComposite in="d" in2="SourceGraphic" operator="arithmetic" k2="0.55" k3="0.45"/></filter>`);
+  const im=el('image',{href:src,x:540-540*sc,y:dy,width:1080*sc,height:1920*sc}); if(tint) im.setAttribute('filter','url(#teal)');
+  if(tint){ el('ellipse',{cx:540,cy:dy+720,rx:520,ry:300,fill:C,opacity:.16,filter:'url(#soft)'}).style.mixBlendMode='screen'; el('ellipse',{cx:540,cy:dy+420,rx:260,ry:160,fill:C,opacity:.12,filter:'url(#soft)'}).style.mixBlendMode='screen'; }
+  D.insertAdjacentHTML('beforeend',`<linearGradient id="topDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03070a"/><stop offset="${(dy+40)/1920}" stop-color="#03070a" stop-opacity=".92"/><stop offset="${(dy+(tint?330:260))/1920}" stop-color="#03070a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="botDark" x1="0" y1="0" x2="0" y2="1"><stop offset=".74" stop-color="#03070a" stop-opacity="0"/><stop offset=".86" stop-color="#03070a" stop-opacity=".9"/><stop offset="1" stop-color="#03070a"/></linearGradient>`);
+  el('rect',{width:1080,height:1920,fill:'url(#topDark)'}); el('rect',{width:1080,height:1920,fill:'url(#botDark)'});
+  if(N===7||N===9){ if(!document.getElementById('scrim')) D.insertAdjacentHTML('beforeend','<linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0C0D" stop-opacity="0"/><stop offset=".45" stop-color="#0B0C0D" stop-opacity=".88"/><stop offset="1" stop-color="#0B0C0D" stop-opacity=".95"/></linearGradient>'); el('rect',{x:0,y:N===9?1400:1430,width:1080,height:520,fill:'url(#scrim)'}); }
+}
+const SUB=el('g'); // subject layer
+const VIG=el('g');
+const TXT=el('g'); // text layer
+
+// ---------- helpers ----------
+function pill(p,x,y,s,{fs=30,fill=C,col='#021014',pad=26,anchor='middle'}={}){
+  const g=el('g',{},p);
+  const t=tx(g,s,{x:0,y:0,'font-size':fs,'font-weight':800,fill:col,'text-anchor':'middle','dominant-baseline':'central','letter-spacing':1});
+  const w=t.getComputedTextLength()+pad*2, h=fs*1.9;
+  const ox = anchor==='start'? x+w/2 : anchor==='end'? x-w/2 : x;
+  const r=el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:h/2,fill},g); g.insertBefore(r,t);
+  if(fill!==C) r.setAttribute('stroke',C), r.setAttribute('stroke-width',3);
+  g.setAttribute('transform',`translate(${ox},${y})`);
+  g.setAttribute('filter','url(#shadow)');
+  return g;
+}
+function candle(p,x,yTop,yBot,wTop,wBot,up,w=70){ // 3D candle: body + side face + wick
+  const g=el('g',{},p);
+  el('line',{x1:x,y1:wTop,x2:x,y2:wBot,stroke:up?C:G,'stroke-width':8,'stroke-linecap':'round'},g);
+  el('rect',{x:x-w/2,y:yTop,width:w,height:Math.max(8,yBot-yTop),rx:8,fill:up?'url(#candleUp)':'url(#candleDn)'},g);
+  return g;
+}
+// headline block: kicker / big / sub. big may be [line1Small, line2Big]
+function headline({kicker,kHi,small,big,mark='.',sub,y0=330}){
+  let y=y0;
+  if(kicker){
+    const t=tx(TXT,'',{x:540,y,'font-size':44,'font-weight':600,fill:'#e9fbfb','text-anchor':'middle','letter-spacing':1.5});
+    kicker.split(/(\[.*?\])/).forEach(part=>{ if(!part)return; const ts=el('tspan',{},t); const hi=part.startsWith('['); ts.textContent=hi?part.slice(1,-1):part; if(hi) ts.setAttribute('fill',C)});
+    y+=24;
+  }
+  if(small){ const t=tx(TXT,small,{x:540,y:y+92,'font-size':96,'font-weight':800,fill:'#fff','text-anchor':'middle','letter-spacing':-1}); fit(t,920,96); y+=104; }
+  const b=tx(TXT,'',{x:540,y:0,'font-size':200,'font-weight':900,fill:'#fff','text-anchor':'middle','letter-spacing':-4});
+  const a=el('tspan',{},b); a.textContent=big; const m=el('tspan',{fill:C},b); m.textContent=mark;
+  const fs=fit(b,940,210);
+  y+=fs*0.86; b.setAttribute('y',y);
+  if(sub){ y+=70; tx(TXT,sub,{x:540,y,'font-size':42,'font-weight':600,fill:G,'text-anchor':'middle','letter-spacing':2}); }
+  return y;
+}
+function fit(t,maxW,maxFs){ let fs=maxFs; t.setAttribute('font-size',fs); const w=t.getComputedTextLength(); if(w>maxW){fs=Math.floor(fs*maxW/w); t.setAttribute('font-size',fs)} return fs }
+function glowBlob(x,y,rx,ry,o=.35){ el('ellipse',{cx:x,cy:y,rx,ry,fill:C,opacity:o,filter:'url(#soft)'},SUB) }
+function card(p,x,y,w,h,hi){ return el('rect',{x,y,width:w,height:h,rx:28,fill:hi?'url(#cardHi)':'url(#card)',stroke:hi?C:'#2b3a42','stroke-width':hi?4:2,filter:'url(#shadow)'},p) }
+
+// ---------- icons for week board ----------
+function icon(p,kind,cx,cy){
+  const g=el('g',{transform:`translate(${cx},${cy})`,fill:'none',stroke:C,'stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'},p);
+  if(kind==='gauge'){ el('path',{d:'M-46 20 A46 46 0 0 1 46 20'},g); el('line',{x1:0,y1:20,x2:26,y2:-14},g); el('circle',{cx:0,cy:20,r:6,fill:C},g)}
+  if(kind==='therm'){ el('path',{d:'M-10 18 V-36 a10 10 0 0 1 20 0 V18'},g); el('circle',{cx:0,cy:30,r:17},g); el('line',{x1:0,y1:28,x2:0,y2:-18},g)}
+  if(kind==='bars'){ [[-36,10],[-12,-10],[12,4],[36,-30]].forEach(([x,t])=>el('line',{x1:x,y1:36,x2:x,y2:t},g)); }
+  if(kind==='cols'){ el('path',{d:'M-46 -14 L0 -42 L46 -14 Z'},g); [-30,-10,10,30].forEach(x=>el('line',{x1:x,y1:-4,x2:x,y2:28},g)); el('line',{x1:-48,y1:38,x2:48,y2:38},g)}
+  if(kind==='people'){ [[-24,0],[24,0]].forEach(([x])=>{el('circle',{cx:x,cy:-18,r:13},g);el('path',{d:`M${x-22} 34 a22 22 0 0 1 44 0`},g)}); el('circle',{cx:0,cy:-6,r:15},g); el('path',{d:'M-26 40 a26 26 0 0 1 52 0'},g)}
+  return g;
+}
+
+// ---------- subjects ----------
+const T={
+9(){ headline({kicker:'STARTING [DECEMBER 6]',small:'THE MARKET IS GOING',big:'23 HOURS',mark:'!',y0:300});
+  el('rect',{x:328,y:905,width:424,height:223,rx:8,fill:C,filter:'url(#glowF)'},SUB);
+  tx(SUB,'23 HOURS',{x:540,y:1012,'font-size':66,'font-weight':800,fill:'#021014','text-anchor':'middle','dominant-baseline':'middle'});
+  tx(SUB,'OPEN EVERY WEEKDAY',{x:540,y:1074,'font-size':26,'font-weight':600,fill:'#021014','text-anchor':'middle','dominant-baseline':'middle','letter-spacing':4}); },
+7(){ headline({kicker:'WEEK OF [NOV 30]',small:"THIS WEEK'S",big:'MARKET MOVERS',y0:300}); },
+8(){ headline({kicker:'MARK YOUR [CALENDAR]',small:"THIS WEEK'S",big:'MARKET MOVERS',y0:300}); },
+1(){ // weekly market movers
+  headline({kicker:'THIS WEEK IN [FUTURES]',big:'WEEK AHEAD',sub:'5 EVENTS ON THE CALENDAR'});
+  glowBlob(540,1080,420,260,.22);
+  const days=[['MON','gauge','CHINA PMI'],['TUE','therm','EU INFLATION'],['WED','bars','EARNINGS'],['THU','cols','SENATE HEARING'],['FRI','people','JOBS REPORT']];
+  const w=172,gap=16,x0=540-(5*w+4*gap)/2, y=820, h=440;
+  days.forEach(([d,k,l],i)=>{ const x=x0+i*(w+gap), hi=i===4, yy=y;
+    card(SUB,x,hi?yy-20:yy,w,h+(hi?40:0),hi);
+    tx(SUB,d,{x:x+w/2,y:yy+70,'font-size':40,'font-weight':900,fill:hi?C:'#fff','text-anchor':'middle'});
+    el('line',{x1:x+24,y1:yy+100,x2:x+w-24,y2:yy+100,stroke:hi?C:'#2b3a42','stroke-width':2},SUB);
+    icon(SUB,k,x+w/2,yy+215);
+    const [a,b]=l.split(' '); tx(SUB,a,{x:x+w/2,y:yy+340,'font-size':26,'font-weight':800,fill:'#fff','text-anchor':'middle'});
+    if(b) tx(SUB,b,{x:x+w/2,y:yy+374,'font-size':26,'font-weight':800,fill:'#fff','text-anchor':'middle'});
+  });
+  pill(SUB,540,1350,'JOBS REPORT: FRI 8:30 AM ET',{fs:32});
+},
+2(){ // news that moves NQ
+  headline({kicker:'WHAT MOVES [NQ]',big:'NEWS DAYS',sub:'AND WHEN EACH ONE DROPS'});
+  glowBlob(600,1000,240,280,.2);
+  // range candles then breakout
+  const base=[[200,1180,1250,1160,1275,1],[290,1200,1262,1182,1290,0],[380,1170,1240,1150,1262,1],[470,1185,1255,1165,1280,0]];
+  base.forEach(c=>candle(SUB,c[0],c[1],c[2],c[3],c[4],c[5],62));
+  el('line',{x1:150,y1:1150,x2:930,y2:1150,stroke:G,'stroke-width':3,'stroke-dasharray':'14 12',opacity:.7},SUB);
+  candle(SUB,600,850,1240,800,1275,1,110);
+  candle(SUB,740,900,1010,880,1060,0,62);
+  candle(SUB,850,820,930,790,950,1,62);
+  const ld=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:G,'stroke-width':3,opacity:.8},SUB);
+  ld(400,960,545,900); ld(800,760,850,800); ld(657,1200,740,1330);
+  pill(SUB,300,990,'CPI  8:30 AM ET',{fs:30,fill:'#06171a',col:'#fff'});
+  pill(SUB,780,720,'FOMC  2:00 PM ET',{fs:30,fill:'#06171a',col:'#fff'});
+  pill(SUB,790,1365,'JOBS  8:30 AM ET',{fs:30,fill:'#06171a',col:'#fff'});
+},
+3(){ // point values
+  headline({kicker:'FUTURES [CHEAT SHEET]',small:'KNOW YOUR',big:'POINT VALUES',y0:310});
+  const rows=[['NQ','$20'],['ES','$50'],['MNQ','$2'],['MES','$5']];
+  const x=140,w=800,h=150,y0=790;
+  tx(SUB,'CONTRACT',{x:x,y:y0-20,'font-size':26,'font-weight':600,fill:G,'letter-spacing':3});
+  tx(SUB,'PER POINT',{x:x+w,y:y0-20,'font-size':26,'font-weight':600,fill:G,'text-anchor':'end','letter-spacing':3});
+  rows.forEach(([s,v],i)=>{ const y=y0+i*h;
+    el('line',{x1:x,y1:y,x2:x+w,y2:y,stroke:i===0?C:'#2b3a42','stroke-width':i===0?4:2},SUB);
+    tx(SUB,s,{x:x,y:y+h/2+4,'font-size':92,'font-weight':900,fill:'#fff','dominant-baseline':'central'});
+    el('line',{x1:x+330,y1:y+h/2,x2:x+w-260,y2:y+h/2,stroke:'#3a4a52','stroke-width':3,'stroke-dasharray':'4 14','stroke-linecap':'round'},SUB);
+    tx(SUB,v,{x:x+w,y:y+h/2+4,'font-size':104,'font-weight':900,fill:C,'text-anchor':'end','dominant-baseline':'central'});
+  });
+  el('line',{x1:x,y1:y0+4*h,x2:x+w,y2:y0+4*h,stroke:'#2b3a42','stroke-width':2},SUB);
+},
+4(){ // VWAP reclaim
+  headline({kicker:'STRATEGIES TRADERS SHOULD KNOW',small:'THE VWAP',big:'RECLAIM',y0:330});
+  glowBlob(600,1060,280,220,.18);
+  const cs=[[170,1000,1070,975,1090,0],[255,1050,1120,1030,1150,0],[340,1110,1190,1090,1215,0],[425,1150,1215,1130,1245,1],[510,1100,1170,1080,1195,1],[595,1030,1110,1010,1130,1],[680,990,1050,965,1070,0],[765,930,1000,905,1020,1],[850,870,945,845,960,1]];
+  // vwap curve
+  el('path',{d:'M130 980 C 330 1010, 480 1080, 600 1075 S 820 1050, 950 1040',fill:'none',stroke:C,'stroke-width':10,'stroke-linecap':'round',filter:'url(#glowF)'},SUB);
+  cs.forEach(c=>candle(SUB,c[0],c[1],c[2],c[3],c[4],c[5],56));
+  tx(SUB,'VWAP',{x:950,y:1100,'font-size':30,'font-weight':800,fill:C,'text-anchor':'end','letter-spacing':2});
+  el('circle',{cx:595,cy:1072,r:58,fill:'none',stroke:'#fff','stroke-width':5},SUB);
+  el('line',{x1:595,y1:1130,x2:595,y2:1290,stroke:'#fff','stroke-width':3,'stroke-dasharray':'8 10'},SUB);
+  pill(SUB,595,1330,'BELOW, THEN BACK ABOVE',{fs:32});
+},
+5(){ // pick after you pass
+  headline({kicker:'WHAT IF YOU COULD',big:'PICK LATER',mark:'?',sub:'PICK YOUR SIZE AFTER YOU PASS'});
+  glowBlob(540,1060,360,240,.24);
+  const w=200,h=360,gap=20, x0=540-(4*w+3*gap)/2, y=880;
+  ['50K','75K','100K','150K'].forEach((l,i)=>{ const x=x0+i*(w+gap), hi=i===2;
+    card(SUB,x,hi?y-30:y,w,h+(hi?60:0),hi);
+    tx(SUB,'REWARD',{x:x+w/2,y:y+70,'font-size':26,'font-weight':600,fill:G,'text-anchor':'middle','letter-spacing':3});
+    tx(SUB,l,{x:x+w/2,y:y+215,'font-size':64,'font-weight':900,fill:hi?C:'#fff','text-anchor':'middle'});
+    if(hi){ el('circle',{cx:x+w/2,cy:y+h-50,r:30,fill:C},SUB); el('path',{d:`M${x+w/2-14} ${y+h-50} l10 10 l18 -20`,fill:'none',stroke:'#021014','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'},SUB) }
+  });
+  pill(SUB,540,770,'EVALUATION PASSED',{fs:32});
+},
+6(){ // 1 mini vs 5 minis
+  headline({kicker:'SAME TRADE, DIFFERENT [SIZE]',big:'1 VS 5',sub:'ES MINIS, SAME 20-POINT DIP'});
+  glowBlob(540,1080,400,260,.22);
+  const bat=(cx,left,label)=>{ const w=300,h=420,x=cx-w/2,y=830, dead=left<=0;
+    el('rect',{x:cx-45,y:y-30,width:90,height:36,rx:10,fill:'#2b3a42'},SUB);
+    el('rect',{x,y,width:w,height:h,rx:36,fill:'#0a1116',stroke:dead?G:C,'stroke-width':6,filter:'url(#shadow)'},SUB);
+    const fh=(h-36)*left; if(fh>0) el('rect',{x:x+18,y:y+18+(h-36-fh),width:w-36,height:fh,rx:22,fill:'url(#candleUp)'},SUB);
+    const ty=y+105, col=dead?G:'#fff';
+    tx(SUB,Math.round(left*100)+'%',{x:cx,y:ty,'font-size':80,'font-weight':900,fill:col,'text-anchor':'middle'});
+    tx(SUB,'DRAWDOWN',{x:cx,y:ty+44,'font-size':26,'font-weight':800,fill:col,'text-anchor':'middle','letter-spacing':2});
+    tx(SUB,'LEFT',{x:cx,y:ty+78,'font-size':26,'font-weight':800,fill:col,'text-anchor':'middle','letter-spacing':2});
+    if(dead) tx(SUB,'EVALUATION',{x:cx,y:y+300,'font-size':28,'font-weight':900,fill:'#fff','text-anchor':'middle','letter-spacing':1}), tx(SUB,'OVER',{x:cx,y:y+336,'font-size':28,'font-weight':900,fill:'#fff','text-anchor':'middle','letter-spacing':1});
+    pill(SUB,cx,y+h+70,label,{fs:32,fill:dead?'#06171a':C,col:dead?'#fff':'#021014'});
+  };
+  bat(320,.5,'1 MINI'); bat(760,0,'5 MINIS');
+},
+};
+document.fonts.load('900 100px P').then(()=>document.fonts.load('800 100px P')).then(()=>document.fonts.load('600 100px P')).then(()=>{
+  T[N]();
+  if(!PLATE){const sc={1:1.04,2:1.14,3:1.0,4:1.16,5:1.12,6:1.08}[N], dy={1:40,2:30,3:20,4:30,5:20,6:20}[N];
+  SUB.setAttribute('transform',`translate(540 ${1070+dy}) scale(${sc}) translate(-540 -1070)`);}
+  // logo small, inside grid crop
+  el('image',{href:'logo_word.png',x:540-105,y:1560,width:210,height:210*278/1311,opacity:.95});
+  el('rect',{width:1080,height:1920,fill:'url(#vig)'},VIG);
+  el('rect',{width:1080,height:1920,filter:'url(#grain)',opacity:1});
+  if(q.get('guide')){ el('rect',{x:0,y:240,width:1080,height:1440,fill:'none',stroke:'red','stroke-width':3}) }
+  window.READY=1;
+});
+</script></body></html>
